@@ -1,0 +1,72 @@
+name: Environment Variables Solution
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WORKFLOW_VAR: "I am a workflow-level variable"
+  APP_NAME: "My Awesome App"
+  BUILD_VERSION: "1.0.${{ github.run_number }}"
+
+jobs:
+  environment-demo:
+    runs-on: ubuntu-latest
+    env:
+      JOB_VAR: "I am a job-level variable"
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Display workflow variables
+        run: |
+          echo "Workflow variable - $WORKFLOW_VAR"
+          echo "App name - $APP_NAME"
+          echo "Build version - $BUILD_VERSION"
+      
+      - name: Display job variable
+        run: echo "Job variable - $JOB_VAR"
+      
+      - name: Display step variable
+        env:
+          STEP_VAR: "I am a step-level variable"
+        run: echo "Step variable - $STEP_VAR"
+      
+      - name: Display GitHub default variables
+        run: |
+          echo "Repository - ${{ github.repository }}"
+          echo "Branch - ${{ github.ref }}"
+          echo "Commit SHA - ${{ github.sha }}"
+          echo "Actor - ${{ github.actor }}"
+          echo "Workflow - ${{ github.workflow }}"
+          echo "Run number - ${{ github.run_number }}"
+          echo "Event name - ${{ github.event_name }}"
+
+  context-demo:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Display context information
+        run: |
+          echo "Event name - ${{ github.event_name }}"
+          echo "Repository owner - ${{ github.repository_owner }}"
+          echo "Runner OS - ${{ runner.os }}"
+          echo "Runner temp directory - ${{ runner.temp }}"
+          echo "Job status - ${{ job.status }}"
+      
+      - name: Create output
+        id: info
+        run: |
+          echo "timestamp=$(date +'%Y-%m-%d %H:%M:%S')" >> $GITHUB_OUTPUT
+          echo "runner=${{ runner.os }}" >> $GITHUB_OUTPUT
+      
+      - name: Use output
+        run: |
+          echo "Timestamp - ${{ steps.info.outputs.timestamp }}"
+          echo "Runner - ${{ steps.info.outputs.runner }}"

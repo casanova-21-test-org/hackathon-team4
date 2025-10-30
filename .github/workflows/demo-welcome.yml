@@ -1,0 +1,57 @@
+name: Demo - Welcome Workflow
+
+on:
+  push:
+    branches:
+      - main
+      - 'copilot/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Welcome message
+        run: |
+          echo "🎉 Welcome to the GitHub Actions Hackathon!"
+          echo ""
+          echo "This is a demonstration workflow to show you that GitHub Actions is working."
+          echo ""
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Triggered by: ${{ github.actor }}"
+          echo ""
+          echo "📚 Get started by checking out the exercises/ directory!"
+          echo "🎯 Begin with Exercise 1: exercises/exercise-1.md"
+      
+      - name: Display environment info
+        run: |
+          echo "=== Environment Information ==="
+          echo "Runner OS: ${{ runner.os }}"
+          echo "Node version: $(node --version)"
+          echo "Python version: $(python3 --version)"
+          echo "Git version: $(git --version)"
+      
+      - name: Create summary
+        run: |
+          echo "## 🚀 GitHub Actions Hackathon" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Welcome! This workflow demonstrates that GitHub Actions is working correctly." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📋 Quick Start" >> $GITHUB_STEP_SUMMARY
+          echo "1. Read the [README.md](../README.md)" >> $GITHUB_STEP_SUMMARY
+          echo "2. Start with [Exercise 1](../exercises/exercise-1.md)" >> $GITHUB_STEP_SUMMARY
+          echo "3. Work through each exercise at your own pace" >> $GITHUB_STEP_SUMMARY
+          echo "4. Check solutions if you get stuck" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### ✨ This Workflow Run" >> $GITHUB_STEP_SUMMARY
+          echo "- **Repository:** \`${{ github.repository }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch:** \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Triggered by:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Runner:** ${{ runner.os }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Happy learning! 🎓" >> $GITHUB_STEP_SUMMARY

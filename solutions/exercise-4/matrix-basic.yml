@@ -1,0 +1,45 @@
+name: Matrix Strategy Solution - Basic
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-matrix:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node-version: [16, 18, 20]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      
+      - name: Display environment
+        run: |
+          echo "OS: ${{ matrix.os }}"
+          echo "Node version: ${{ matrix.node-version }}"
+          node --version
+          npm --version
+      
+      - name: Display system info
+        run: |
+          echo "Runner: ${{ runner.os }}"
+          echo "Architecture: ${{ runner.arch }}"
+      
+      - name: Run tests
+        run: |
+          echo "Running tests on ${{ matrix.os }} with Node ${{ matrix.node-version }}"
+          echo "All tests passed!"

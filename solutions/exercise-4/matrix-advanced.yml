@@ -1,0 +1,60 @@
+name: Matrix Strategy Solution - Advanced
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advanced-matrix:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node-version: [16, 18, 20]
+        include:
+          # Add experimental configuration
+          - os: ubuntu-latest
+            node-version: 20
+            experimental: true
+            features: "ESM,TypeScript"
+          # Add specific configuration for macOS
+          - os: macos-latest
+            node-version: 18
+            arch: arm64
+        exclude:
+          # Skip Windows with Node 16
+          - os: windows-latest
+            node-version: 16
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      
+      - name: Display configuration
+        run: |
+          echo "OS: ${{ matrix.os }}"
+          echo "Node: ${{ matrix.node-version }}"
+          echo "Experimental: ${{ matrix.experimental }}"
+          echo "Features: ${{ matrix.features }}"
+          echo "Architecture: ${{ matrix.arch }}"
+      
+      - name: Run standard tests
+        run: echo "Running standard test suite..."
+      
+      - name: Run experimental features
+        if: matrix.experimental == true
+        run: |
+          echo "Running experimental tests!"
+          echo "Testing features: ${{ matrix.features }}"
+      
+      - name: Platform-specific tests
+        if: matrix.os == 'macos-latest' && matrix.arch == 'arm64'
+        run: echo "Running ARM64-specific tests on macOS"

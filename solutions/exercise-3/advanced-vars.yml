@@ -1,0 +1,76 @@
+name: Advanced Variables Solution
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+      debug:
+        description: 'Enable debug mode'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_ENV: ${{ github.event.inputs.environment }}
+      DEBUG_MODE: ${{ github.event.inputs.debug }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set environment-specific variables
+        id: config
+        run: |
+          if [ "$DEPLOY_ENV" = "production" ]; then
+            echo "api_url=https://api.prod.example.com" >> $GITHUB_OUTPUT
+            echo "replica_count=3" >> $GITHUB_OUTPUT
+            echo "log_level=warning" >> $GITHUB_OUTPUT
+          elif [ "$DEPLOY_ENV" = "staging" ]; then
+            echo "api_url=https://api.staging.example.com" >> $GITHUB_OUTPUT
+            echo "replica_count=2" >> $GITHUB_OUTPUT
+            echo "log_level=info" >> $GITHUB_OUTPUT
+          else
+            echo "api_url=https://api.dev.example.com" >> $GITHUB_OUTPUT
+            echo "replica_count=1" >> $GITHUB_OUTPUT
+            echo "log_level=debug" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Display configuration
+        run: |
+          echo "=== Deployment Configuration ==="
+          echo "Environment: $DEPLOY_ENV"
+          echo "Debug mode: $DEBUG_MODE"
+          echo "API URL: ${{ steps.config.outputs.api_url }}"
+          echo "Replica count: ${{ steps.config.outputs.replica_count }}"
+          echo "Log level: ${{ steps.config.outputs.log_level }}"
+      
+      - name: Validate environment
+        run: |
+          if [ "$DEPLOY_ENV" = "production" ] && [ "$DEBUG_MODE" = "true" ]; then
+            echo "Warning: Debug mode is enabled in production!"
+            exit 1
+          fi
+          echo "Environment validation passed"
+      
+      - name: Simulate deployment
+        run: |
+          echo "Deploying application to $DEPLOY_ENV environment..."
+          echo "Using API: ${{ steps.config.outputs.api_url }}"
+          echo "Starting ${{ steps.config.outputs.replica_count }} replicas..."
+          echo "Log level: ${{ steps.config.outputs.log_level }}"
+          sleep 2
+          echo "Deployment completed successfully!"

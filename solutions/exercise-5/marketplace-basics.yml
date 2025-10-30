@@ -1,0 +1,86 @@
+name: Marketplace Actions Solution - Basics
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  use-marketplace-actions:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 1. Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      # 2. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      # 3. Cache dependencies
+      - name: Cache node modules
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+      
+      # 4. Create test files
+      - name: Create test files
+        run: |
+          mkdir -p output
+          echo "Hello from GitHub Actions!" > output/hello.txt
+          echo "Build number: ${{ github.run_number }}" > output/build.txt
+          date > output/timestamp.txt
+      
+      # 5. Upload artifacts
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: output/
+          retention-days: 5
+      
+      # 6. Display summary
+      - name: Job Summary
+        run: |
+          echo "### Build Summary :rocket:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Build number: ${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Node version: $(node --version)" >> $GITHUB_STEP_SUMMARY
+          echo "- Runner: ${{ runner.os }}" >> $GITHUB_STEP_SUMMARY
+
+  download-and-verify:
+    runs-on: ubuntu-latest
+    needs: use-marketplace-actions
+    
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-output
+      
+      - name: Verify artifacts
+        run: |
+          echo "=== Artifact Contents ==="
+          ls -la
+          echo ""
+          echo "=== hello.txt ==="
+          cat hello.txt
+          echo ""
+          echo "=== build.txt ==="
+          cat build.txt
+          echo ""
+          echo "=== timestamp.txt ==="
+          cat timestamp.txt

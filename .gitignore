@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+*.pyc
+__pycache__/
+venv/
+.venv/
+env/
+ENV/
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+target/
+out/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
+/tmp/
+
+# Test coverage
+coverage/
+.coverage
+htmlcov/
+*.cover
+
+# Package manager locks (optional - comment out if you want to track them)
+# package-lock.json
+# yarn.lock
+# poetry.lock

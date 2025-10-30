@@ -1,0 +1,96 @@
+name: Language Setup Solution
+
+on: [workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  setup-node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: Verify Node.js
+        run: |
+          node --version
+          npm --version
+          npx --version
+
+  setup-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: Verify Python
+        run: |
+          python --version
+          pip --version
+          python -c "import sys; print(sys.version_info)"
+
+  setup-java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      
+      - name: Verify Java
+        run: |
+          java -version
+          javac -version
+
+  setup-go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+      
+      - name: Verify Go
+        run: |
+          go version
+          go env
+
+  setup-multiple:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Verify all tools
+        run: |
+          echo "=== Node.js ==="
+          node --version
+          echo "=== Python ==="
+          python --version
+          echo "=== System ==="
+          uname -a
